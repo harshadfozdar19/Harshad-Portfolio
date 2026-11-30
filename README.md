@@ -1,27 +1,28 @@
 # Harshad Fozdar · Portfolio
 
-Personal portfolio of a Full Stack & AI Engineer working in cybersecurity, OSINT and AI investigation
-systems. It is designed as an investigator's case file and built with Next.js 16, React 19 and TypeScript.
+Personal portfolio of Harshad Fozdar, Full Stack Developer and AI / LLM Engineer. It is designed as a
+two-ink risograph zine and built with Next.js 16, React 19 and TypeScript.
 
 ## Highlights
 
-- **"Case File" design system.** Paper-and-ink palette with one vermilion signal colour, editorial
-  type, hairline rules and a warm "night desk" dark mode. Tokens, principles and primitives are
-  documented in [`docs/DESIGN.md`](docs/DESIGN.md).
-- **Evidence-board hero.** A pinned link-analysis board and a teleprinter-style investigation log
-  open the page, as if the work were the case under investigation.
+- **"Two-Ink Riso" design system.** Medium Blue and Fluorescent Pink inks on paper, overprinting into
+  violet, with yellow stickers, a yellow highlighter on key terms, misregistered condensed display type
+  and a halftone portrait. Tokens, principles and primitives are documented in
+  [`docs/DESIGN.md`](docs/DESIGN.md).
+- **Poster hero.** A full-width condensed name, the riso portrait (switchable to the colour photo) and
+  an impact strip of headline numbers.
 - **Content-driven architecture.** Every word on the page comes from one typed file,
   `src/content/profile.ts`. Components only render data.
 - **Accessible by default.** Semantic landmarks, one `h1`, a skip link, visible focus and 44px touch
   targets. Every animation respects `prefers-reduced-motion`, and pages work from 320px wide.
-- **No third-party requests.** Fonts are self-hosted through `next/font`. The only analytics is
+- **No third-party requests.** One variable font (Archivo, width + weight axes) is self-hosted through `next/font`. The only analytics is
   cookieless, first-party Vercel Web Analytics (Vercel builds only); no tag managers or external embeds.
 - **SEO and sharing.** Metadata API, `Person` JSON-LD, a generated 1200×630 Open Graph card, SVG
   favicon, `robots.txt` and `sitemap.xml`.
 - **Hardened responses.** HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and
   `Permissions-Policy` on every route, with the `X-Powered-By` banner removed.
 - **Tested.** Playwright end-to-end tests on desktop and mobile Chromium, plus axe-core accessibility
-  scans in both themes.
+  scans under light and dark OS colour schemes.
 - **CI.** GitHub Actions runs lint, type-check, format check, production build and the Playwright
   suite on every push and pull request. Dependabot keeps dependencies current.
 
@@ -34,7 +35,7 @@ systems. It is designed as an investigator's case file and built with Next.js 16
 | Language  | TypeScript (strict)                                                            |
 | Styling   | CSS Modules on top of CSS custom-property design tokens                        |
 | Motion    | Motion (`motion/react`) with `reducedMotion="user"`                            |
-| Type      | Instrument Serif, IBM Plex Sans and IBM Plex Mono via `next/font`              |
+| Type      | Archivo (variable, `wdth` + `wght`) via `next/font`                            |
 | OG image  | `next/og` (`ImageResponse`), with fonts read from local `@fontsource` packages |
 | Testing   | Playwright and `@axe-core/playwright`                                          |
 | Quality   | ESLint 9 (`eslint-config-next`), Prettier, EditorConfig                        |
@@ -43,9 +44,9 @@ systems. It is designed as an investigator's case file and built with Next.js 16
 ## Architecture
 
 - **Server Components by default.** Every section component renders on the server and is
-  prerendered at build time. `"use client"` is limited to leaves that animate or hold state: reveals
-  and highlighter marks, the nav and theme toggle, copy-email, counters, and the animated diagrams
-  (evidence board, pipeline, exhibit visuals). That keeps client JavaScript small.
+  prerendered at build time. `"use client"` is limited to leaves that animate or hold state: reveals,
+  the nav, the portrait toggle, copy-email and the featured project's before/after bars. That keeps
+  client JavaScript small.
 - **One source of truth for copy.** `src/content/profile.ts` holds all the content, typed by
   `src/content/types.ts`. To change what the site says, you edit data, not JSX.
 - **Design tokens.** Colours, type, spacing and easing are CSS custom properties in
@@ -53,8 +54,7 @@ systems. It is designed as an investigator's case file and built with Next.js 16
   [`docs/DESIGN.md`](docs/DESIGN.md).
 - **Static and deterministic.** No `Date.now()`, `new Date()` or `Math.random()` in Server
   Components, so the page stays fully prerenderable under Cache Components.
-- **No theme flash.** A tiny inline script applies the saved theme before first paint. Without a
-  saved choice, the OS preference applies.
+- **One printed theme.** Ink on paper by design, so there is no theme script and no flash.
 
 ## Project structure
 
@@ -64,21 +64,23 @@ systems. It is designed as an investigator's case file and built with Next.js 16
 │   ├── workflows/ci.yml        # lint → types → format → build → Playwright
 │   └── dependabot.yml
 ├── docs/
-│   └── DESIGN.md               # "Case File" design system
+│   └── DESIGN.md               # "Two-Ink Riso" design system
+├── scripts/
+│   └── riso-portrait.py        # turns the colour portrait into the halftone riso print
 ├── src/
 │   ├── app/
-│   │   ├── layout.tsx          # fonts, metadata, JSON-LD, theme bootstrap
+│   │   ├── layout.tsx          # font, metadata, JSON-LD
 │   │   ├── page.tsx            # composes the sections
 │   │   ├── globals.css         # design tokens, base styles, utilities
 │   │   ├── opengraph-image.tsx # generated social card (also used for X)
 │   │   ├── icon.svg            # favicon
-│   │   ├── not-found.tsx       # "Case not found" 404
+│   │   ├── not-found.tsx       # 404
 │   │   ├── robots.ts
 │   │   └── sitemap.ts
 │   ├── components/
-│   │   ├── layout/             # Nav, ThemeToggle, Footer
-│   │   ├── sections/           # Hero, Ticker, Profile, Record, Method, Exhibits, …
-│   │   └── ui/                 # SectionHeader, Reveal, Redact, Highlight, Tag
+│   │   ├── layout/             # Nav, Footer
+│   │   ├── sections/           # Hero, ImpactStrip, About, Work, Projects, Skills, Contact
+│   │   └── ui/                 # SectionHeader, Reveal, RichText, Chips, CopyEmail
 │   ├── content/
 │   │   ├── profile.ts          # all site copy
 │   │   └── types.ts            # content types
@@ -128,14 +130,15 @@ it reuses a server that is already running on that port. Specs run in two projec
 `desktop-chromium` (Desktop Chrome) and `mobile-chromium` (Pixel 7). Platform checks run on desktop only.
 
 - **`home.spec.ts`**: one `h1`; every section present and in order; skip link; the primary nav
-  scrolls to a section (desktop); the menu dialog opens and closes on Escape (mobile); the theme
-  toggle persists across reloads; copy-email and `mailto:`; no console errors; no horizontal scroll
-  down to 320px.
-- **`a11y.spec.ts`**: a full-page axe-core scan in light and dark themes with reduced motion, after
-  every reveal has fired. It fails on any `serious` or `critical` violation and attaches the full
+  scrolls to a section (desktop); the menu opens and closes on Escape (mobile); the portrait loads and
+  toggles between print and photo; every in-page link has a target; copy-email and `mailto:`; no
+  console errors; no horizontal scroll down to 320px; the résumé PDF downloads.
+- **`a11y.spec.ts`**: a full-page axe-core scan under light and dark OS colour schemes with reduced
+  motion, after every reveal has fired. It fails on any `serious` or `critical` violation and attaches the full
   report.
 - **`platform.spec.ts`**: security headers, `robots.txt` for the deployment mode, the Open Graph and
-  X images, the favicon and the 404 page.
+  X images, the favicon, the 404 page, and the SEO essentials (title, description, canonical,
+  viewport, `lang`, valid JSON-LD, `alt` on every image).
 
 Tests use role- and text-based locators, not styling hooks, so restyling a component doesn't break
 them. On CI, failures retry twice with a trace and upload an HTML report as an artifact.
@@ -145,12 +148,12 @@ them. On CI, failures retry twice with a trace and upload an HTML report as an a
 The site runs on any platform that runs Next.js: Vercel, or any Node 22 host with
 `npm ci && npm run build && npm run start`.
 
-| Variable                         | Purpose                                                                                                        |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`           | Public origin, such as `https://example.com`. Turns on indexing and `sitemap.xml`, and points OG URLs at it.   |
-| `NEXT_PUBLIC_PROFILE_PHOTO`      | Optional override for the colour portrait (default `/private/portrait.jpg`). Empty string hides it.            |
-| `NEXT_PUBLIC_PROFILE_PHOTO_MONO` | Optional override for the duotone portrait (default `/private/portrait-mono.jpg`).                             |
-| `NEXT_PUBLIC_RESUME_URL`         | Optional override for the résumé PDF (default `/private/Harshad_Fozdar_Resume.pdf`). Empty string hides links. |
+| Variable                          | Purpose                                                                                                        |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`            | Public origin, such as `https://example.com`. Turns on indexing and `sitemap.xml`, and points OG URLs at it.   |
+| `NEXT_PUBLIC_PROFILE_PHOTO`       | Optional override for the colour portrait (default `/private/portrait.jpg`). Empty string hides it.            |
+| `NEXT_PUBLIC_PROFILE_PHOTO_PRINT` | Optional override for the riso print portrait (default `/private/portrait-riso.png`).                          |
+| `NEXT_PUBLIC_RESUME_URL`          | Optional override for the résumé PDF (default `/private/Harshad_Fozdar_Resume.pdf`). Empty string hides links. |
 
 `NEXT_PUBLIC_*` values are inlined at build time, so set them before `npm run build`.
 
@@ -166,10 +169,15 @@ page, so the preferred route is a hash-based policy built on Next's experimental
 ## Updating content
 
 1. Edit `src/content/profile.ts`. Types in `src/content/types.ts` catch missing or misspelled fields.
-2. The published portrait (`portrait.jpg`, `portrait-mono.jpg`, 4:5 at 720×900) and résumé
-   (`Harshad_Fozdar_Resume.pdf`) live in `public/private/`. Only those three files are committed;
-   anything else placed in that folder stays git-ignored. Replace a file to update it.
-3. Run `npm run check` and `npm run test:e2e` before pushing.
+2. The published portraits (`portrait.jpg`, 4:5 at 720×900, and `portrait-riso.png`, 960×1200) and
+   résumé (`Harshad_Fozdar_Resume.pdf`) live in `public/private/`. Only those three files are
+   committed; anything else placed in that folder stays git-ignored. To change the photo, replace
+   `portrait.jpg` and regenerate the print with
+   `python scripts/riso-portrait.py public/private/portrait.jpg public/private/portrait-riso.png`
+   (needs Pillow, NumPy and SciPy).
+3. Key terms get the yellow highlighter through the `emphasis` arrays (and `highlights` on skill
+   groups) in `profile.ts`. Each phrase must appear verbatim in its text.
+4. Run `npm run check` and `npm run test:e2e` before pushing.
 
 ## License
 

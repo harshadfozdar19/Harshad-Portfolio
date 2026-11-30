@@ -50,7 +50,7 @@ next-env.d.ts
 # anything else dropped in this folder stays local.
 /public/private/*
 !/public/private/portrait.jpg
-!/public/private/portrait-mono.jpg
+!/public/private/portrait-riso.png
 !/public/private/Harshad_Fozdar_Resume.pdf
 
 # private résumé source + output (local only)
@@ -58,3 +58,6 @@ next-env.d.ts
 
 # private local notes (never committed or deployed)
 /.private/
+
+# python
+__pycache__/

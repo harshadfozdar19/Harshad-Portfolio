@@ -1,132 +1,83 @@
-import { Highlight } from "@/components/ui/Marks";
-import { profile } from "@/content/profile";
-import { CaseStamp } from "./hero/CaseStamp";
-import { EvidenceBoard } from "./hero/EvidenceBoard";
-import { InvestigationLog } from "./hero/InvestigationLog";
-import { RoleTicker } from "./hero/RoleTicker";
-import { splitPhrases } from "@/lib/splitPhrases";
+import { RichText } from "@/components/ui/RichText";
+import { profile, sectionCopy, stats } from "@/content/profile";
+import { PortraitPrint } from "./hero/PortraitPrint";
 import styles from "./Hero.module.css";
 
-/** Phrases inside `profile.summary` that get the highlighter. Missing phrases are skipped. */
-const SUMMARY_EMPHASIS = ["AI investigation systems", "LangGraph + Gemini agent", "structured risk verdicts"];
-
+const RESUME_FILENAME = `${profile.firstName}_${profile.lastName}_Resume.pdf`;
 const initials = `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`;
-const caseNumber = `${initials}-${profile.year}`;
-const city = profile.location.split(",")[0]?.trim() ?? profile.location;
-const summary = splitPhrases(profile.summary, SUMMARY_EMPHASIS);
+const [lead] = stats;
 
-/**
- * Case-file cover: metadata strip, the name, the rotating "I engineer …" line and the
- * summary on the left; a pinned link-analysis board and the agent's teleprinter log on
- * the right. Only the animated leaves are client components.
- */
+/** Poster hero: the page's h1 (name + role), the halftone portrait, the pitch and the main CTAs. */
 export function Hero() {
+  const { current } = profile;
+
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
-      <div className={`container ${styles.inner}`}>
-        <dl className={styles.meta}>
-          <div className={styles.metaItem}>
-            <dt>
-              Case file<span className={styles.metaDot}> ·</span>
-            </dt>
-            <dd>{caseNumber}</dd>
-          </div>
-          <div className={styles.metaItem}>
-            <dt>Subject:</dt>
-            <dd>{profile.name}</dd>
-          </div>
-          <div className={styles.metaItem}>
-            <dt>Status:</dt>
-            <dd>
-              <span className={styles.live} aria-hidden="true" />
-              Active
-            </dd>
-          </div>
-          <div className={styles.metaItem}>
-            <dt>
-              <abbr title="Location">Loc</abbr>:
-            </dt>
-            <dd>{city}, IN</dd>
-          </div>
-        </dl>
+      <div className={styles.dots} aria-hidden="true" />
 
-        <div className={styles.grid}>
-          <div className={styles.copy}>
-            <h1 id="hero-title" className={styles.name}>
-              <span className={styles.line}>
-                <span className={styles.rise}>{profile.firstName}</span>
-              </span>{" "}
-              <span className={styles.lastRow}>
-                <span className={styles.line}>
-                  <span className={`${styles.rise} ${styles.last}`}>{profile.lastName}</span>
-                </span>
-                <span className={styles.stampSlot} aria-hidden="true">
-                  <span className={styles.stampTilt}>
-                    <CaseStamp className={styles.stamp} delay={1.05}>
-                      <span className={styles.stampMain}>On file</span>
-                      <span className={styles.stampSub}>AI · OSINT · Full stack</span>
-                    </CaseStamp>
-                  </span>
-                </span>
-              </span>
-            </h1>
+      <div className={`container ${styles.grid}`}>
+        <p className={styles.current}>
+          <span className={styles.dot} aria-hidden="true" />
+          <span>
+            {current.title} @ {current.company} · since {current.since}
+          </span>
+        </p>
 
-            <p className={styles.roleLine}>
-              I engineer <RoleTicker roles={profile.roles} />
-            </p>
+        <div className={styles.nameWrap}>
+          <h1 id="hero-title" className={styles.title}>
+            <span className={`display misreg ${styles.name}`}>
+              <span className={styles.line}>{profile.firstName}</span>{" "}
+              <span className={styles.line}>{profile.lastName}</span>
+            </span>{" "}
+            <span className={styles.role}>{profile.role}</span>
+          </h1>
+        </div>
 
-            <p className={styles.summary}>
-              {summary.map((segment, index) =>
-                segment.match === null ? (
-                  segment.text
-                ) : (
-                  <Highlight key={index} delay={0.9 + 0.25 * segment.match}>
-                    {segment.text}
-                  </Highlight>
-                ),
-              )}
-            </p>
+        <div className={styles.portraitArea}>
+          <PortraitPrint
+            print={profile.photoPrint || undefined}
+            photo={profile.photo || undefined}
+            alt={`Portrait of ${profile.name}`}
+            initials={initials}
+          >
+            {lead ? (
+              <p className={styles.sticker}>
+                <span className={`display ${styles.stickerValue}`}>{lead.value}</span>
+                <span className={styles.stickerLabel}>{sectionCopy.heroStickerLabel}</span>
+                <span className={styles.stickerNote}>{sectionCopy.heroStickerNote}</span>
+              </p>
+            ) : null}
+          </PortraitPrint>
+        </div>
 
-            <div className={styles.ctas}>
-              <a href="#exhibits" className={styles.primary}>
-                Open the exhibits
-                <span className={styles.arrow} aria-hidden="true">
-                  →
-                </span>
-              </a>
-              <a href="#contact" className={styles.secondary}>
-                Get in touch
+        <div className={styles.text}>
+          <p className={styles.pitch}>
+            <RichText line={profile.pitch} />
+          </p>
+
+          <div className={styles.side}>
+            <div className={styles.actions}>
+              <a href="#projects" className={`ink-press ${styles.primary}`}>
+                See my projects <span aria-hidden="true">→</span>
               </a>
               {profile.resume ? (
                 <a
                   href={profile.resume}
-                  download={`${profile.firstName}_${profile.lastName}_Resume.pdf`}
-                  className={styles.secondary}
+                  download={RESUME_FILENAME}
+                  className={`ink-press ${styles.secondary}`}
                 >
-                  Résumé <span aria-hidden="true">↓</span>
+                  Download résumé <span aria-hidden="true">↓</span>
                 </a>
               ) : null}
             </div>
-          </div>
-
-          <div className={styles.evidence}>
-            <EvidenceBoard />
-            <InvestigationLog className={styles.log} />
+            <a href={`mailto:${profile.email}`} className={styles.email}>
+              {profile.email}
+            </a>
+            <p className={styles.meta}>
+              {profile.location} · {profile.workModes}
+            </p>
           </div>
         </div>
-
-        <div className={styles.foot}>
-          <a href="#profile" className={styles.scroll}>
-            <span className={styles.scrollLine} aria-hidden="true" />
-            Scroll <span aria-hidden="true">↓</span>
-          </a>
-          <p className={styles.modes}>
-            <span>Open to</span> {profile.workModes}
-          </p>
-        </div>
-
-        <span className={`${styles.reg} ${styles.regA}`} aria-hidden="true" />
-        <span className={`${styles.reg} ${styles.regB}`} aria-hidden="true" />
       </div>
     </section>
   );

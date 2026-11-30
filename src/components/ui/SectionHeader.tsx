@@ -1,33 +1,26 @@
 import type { ReactNode } from "react";
 import { Reveal } from "./Reveal";
-import styles from "./primitives.module.css";
+import styles from "./ui.module.css";
 
 interface SectionHeaderProps {
-  /** Two-digit section number, e.g. "02". */
-  index: string;
-  /** Short mono label, e.g. "Record". */
-  label: string;
-  /** Right-aligned mono metadata, e.g. "3 entries". */
-  meta?: string;
-  /** Serif title; wrap a word in <em> for the italic vermilion accent. */
+  /** Small expanded-caps line above the title, e.g. "Selected projects". */
+  kicker: string;
+  /** Condensed poster title (rendered as the section's h2). */
   title: ReactNode;
   intro?: ReactNode;
-  /** id applied to the heading, for aria-labelledby on the section. */
+  /** id for the h2, referenced by the section's aria-labelledby. */
   titleId: string;
 }
 
-export function SectionHeader({ index, label, meta, title, intro, titleId }: SectionHeaderProps) {
+/** Kicker on a yellow tab, a misregistered condensed title and an optional intro paragraph. */
+export function SectionHeader({ kicker, title, intro, titleId }: SectionHeaderProps) {
   return (
     <header className={styles.header}>
-      <Reveal className={`${styles.rule} label`}>
-        <span className={styles.index}>
-          <b>§ {index}</b>
-          <span>{label}</span>
-        </span>
-        {meta ? <span>{meta}</span> : null}
+      <Reveal>
+        <p className={`label ${styles.kicker}`}>{kicker}</p>
       </Reveal>
       <Reveal delay={0.05}>
-        <h2 id={titleId} className={styles.title}>
+        <h2 id={titleId} className={`display misreg ${styles.title}`} data-ink="register">
           {title}
         </h2>
       </Reveal>

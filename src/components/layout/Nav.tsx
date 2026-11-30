@@ -3,26 +3,10 @@
 import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { navItems, profile } from "@/content/profile";
-import { ThemeToggle } from "./ThemeToggle";
 import styles from "./Nav.module.css";
 
-/**
- * Page order of every section (docs/DESIGN.md), so the menu's § numbers match each
- * SectionHeader even though `research` has no nav entry.
- */
-const SECTION_ORDER = [
-  "profile",
-  "record",
-  "method",
-  "exhibits",
-  "inventory",
-  "research",
-  "credentials",
-  "contact",
-];
-
 const NAV_IDS: readonly string[] = navItems.map((item) => item.id);
-/** "Contact" gets its own outlined button on desktop, so it is left out of the inline list. */
+/** "Contact" gets its own solid button on desktop, so it is left out of the inline list. */
 const INLINE_LINKS = navItems.filter((item) => item.id !== "contact");
 const CONTACT = navItems.find((item) => item.id === "contact");
 
@@ -32,10 +16,6 @@ const DESKTOP_QUERY = "(min-width: 900px)";
 const SCROLLED_AFTER = 24;
 
 const initials = `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`;
-
-function sectionNumber(id: string): string {
-  return String(SECTION_ORDER.indexOf(id) + 1).padStart(2, "0");
-}
 
 function subscribeScroll(onChange: () => void) {
   window.addEventListener("scroll", onChange, { passive: true });
@@ -72,6 +52,7 @@ function useActiveSection(): string | null {
   return active;
 }
 
+/** Sticky top bar: monogram, section links, résumé + contact; a full-screen yellow menu on mobile. */
 export function Nav() {
   const [open, setOpen] = useState(false);
   const scrolled = useSyncExternalStore(subscribeScroll, isScrolled, () => false);
@@ -163,7 +144,8 @@ export function Nav() {
             aria-label={`${profile.name}, back to top`}
             onClick={closeMenu}
           >
-            <span className={styles.monogramBox} aria-hidden="true">
+            <span className={styles.monogramDot} aria-hidden="true" />
+            <span className={styles.monogramText} aria-hidden="true">
               {initials}
             </span>
           </a>
@@ -183,7 +165,6 @@ export function Nav() {
           </ul>
 
           <div className={styles.actions}>
-            <ThemeToggle />
             {profile.resume ? (
               <a href={profile.resume} download={RESUME_FILENAME} className={styles.resume}>
                 Résumé <span aria-hidden="true">↓</span>
@@ -192,7 +173,7 @@ export function Nav() {
             {CONTACT ? (
               <a
                 href={`#${CONTACT.id}`}
-                className={styles.contact}
+                className={`ink-press ${styles.contact}`}
                 aria-current={active === CONTACT.id ? "true" : undefined}
               >
                 {CONTACT.label}
@@ -216,40 +197,33 @@ export function Nav() {
         </div>
 
         <div id={MENU_ID} className={styles.overlay} data-open={open ? "" : undefined}>
+          <div className={styles.overlayDots} aria-hidden="true" />
           <div className={`container ${styles.overlayInner}`}>
-            <p className={`label ${styles.overlayLabel}`}>
-              <span>Contents</span>
-              <span>
-                Case file · {initials}-{profile.year}
-              </span>
-            </p>
-            <ol className={styles.menuList}>
+            <ul className={styles.menuList}>
               {navItems.map((item, index) => (
                 <li key={item.id} className={styles.menuItem} style={{ "--i": index } as CSSProperties}>
                   <a
                     ref={index === 0 ? firstMenuLinkRef : undefined}
                     href={`#${item.id}`}
-                    className={styles.menuLink}
+                    className={`display misreg ${styles.menuLink}`}
                     aria-current={active === item.id ? "true" : undefined}
                     onClick={closeMenu}
                   >
-                    <span className={styles.menuNumber}>§ {sectionNumber(item.id)}</span>
-                    <span className={styles.menuLabel}>{item.label}</span>
-                    <span className={styles.menuArrow} aria-hidden="true">
-                      →
-                    </span>
+                    {item.label}
                   </a>
                 </li>
               ))}
-            </ol>
+            </ul>
             <div className={styles.menuFoot}>
-              <a href={`mailto:${profile.email}`}>{profile.email}</a>
+              <a href={`mailto:${profile.email}`} className={styles.menuEmail}>
+                {profile.email}
+              </a>
               {profile.resume ? (
-                <a href={profile.resume} download={RESUME_FILENAME}>
+                <a href={profile.resume} download={RESUME_FILENAME} className={styles.footLink}>
                   Download résumé (PDF)
                 </a>
               ) : null}
-              <span>{profile.location}</span>
+              <span className={styles.footMeta}>{profile.location}</span>
             </div>
           </div>
         </div>

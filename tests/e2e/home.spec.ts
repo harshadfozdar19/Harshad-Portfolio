@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { EMAIL, SECTION_IDS, horizontalOverflow, scrollThroughPage, settleAnimations } from "./helpers";
 
 /**
@@ -12,23 +12,8 @@ async function clickUntil(target: Locator, assertion: () => Promise<void>): Prom
   }).toPass({ timeout: 10_000 });
 }
 
-/**
- * The toggle only knows the current theme after hydration (its server label is generic), so
- * wait for the "Switch to …" name. If it never shows in the header, look inside the menu.
- */
-async function findThemeToggle(page: Page): Promise<Locator> {
-  const toggle = page.getByRole("button", { name: /switch to (dark|light) theme/i }).first();
-  try {
-    await toggle.waitFor({ state: "visible", timeout: 5_000 });
-  } catch {
-    const menuButton = page.getByRole("button", { name: /menu/i }).first();
-    await clickUntil(menuButton, () => expect(toggle).toBeVisible({ timeout: 1_000 }));
-  }
-  return toggle;
-}
-
 test.describe("home page", () => {
-  test("renders one h1 and every case-file section in order", async ({ page }) => {
+  test("renders one h1 and every section in order", async ({ page }) => {
     await page.goto("/");
 
     const h1 = page.locator("h1");
@@ -71,10 +56,10 @@ test.describe("home page", () => {
     const nav = page.getByRole("navigation", { name: "Primary" });
     await expect(nav).toBeVisible();
 
-    const exhibits = page.locator("#exhibits");
-    await expect(exhibits).not.toBeInViewport();
-    await nav.getByRole("link", { name: /exhibits/i }).click();
-    await expect(exhibits).toBeInViewport();
+    const projects = page.locator("#projects");
+    await expect(projects).not.toBeInViewport();
+    await nav.getByRole("link", { name: /projects/i }).click();
+    await expect(projects).toBeInViewport();
   });
 
   test("mobile menu opens an overlay of links and closes on Escape", async ({ page, isMobile }) => {
@@ -88,28 +73,54 @@ test.describe("home page", () => {
     await expect(menu).toBeHidden();
 
     await clickUntil(menuButton, () => expect(menu).toBeVisible({ timeout: 1_000 }));
-    await expect(menu.getByRole("link", { name: /exhibits/i })).toBeVisible();
+    await expect(menu.getByRole("link", { name: /projects/i })).toBeVisible();
 
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
   });
 
-  test.describe("theme", () => {
-    test.use({ colorScheme: "light" });
+  test("the hero portrait loads and can switch between print and photo", async ({ page }) => {
+    await page.goto("/");
+    const portrait = page.getByRole("img", { name: /portrait of harshad fozdar/i }).first();
+    await expect(portrait).toBeVisible();
+    await expect
+      .poll(() => portrait.evaluate((img) => (img as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
 
-    test("toggle switches theme and the choice survives a reload", async ({ page }) => {
-      await page.goto("/");
-      const html = page.locator("html");
+    const toggle = page.getByRole("button", { name: /see the (photo|print)/i }).first();
+    test.skip((await toggle.count()) === 0, "No colour photo configured for this build");
+    const before = await toggle.getAttribute("aria-pressed");
+    await clickUntil(toggle, () =>
+      expect(toggle).not.toHaveAttribute("aria-pressed", before ?? "", { timeout: 1_000 }),
+    );
+  });
 
-      const toggle = await findThemeToggle(page);
-      await expect(toggle).toHaveAccessibleName(/switch to dark theme/i);
+  test("scroll effects play out and never leave content hidden", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-anim", "");
+    expect(await page.locator("[data-ink]").count()).toBeGreaterThan(10);
 
-      await clickUntil(toggle, () => expect(html).toHaveAttribute("data-theme", "dark", { timeout: 1_000 }));
-      await expect(toggle).toHaveAccessibleName(/switch to light theme/i);
+    await scrollThroughPage(page);
+    await settleAnimations(page);
+    // Everything that animates in must end up "on" once the page has been scrolled through.
+    await expect(page.locator("[data-ink]:not([data-ink-on])")).toHaveCount(0);
+  });
 
-      await page.reload();
-      await expect(html).toHaveAttribute("data-theme", "dark");
-    });
+  test("reduced motion shows every effect in its final state without animating", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.locator("html")).not.toHaveAttribute("data-anim", "");
+  });
+
+  test("every in-page link points at an element that exists", async ({ page }) => {
+    await page.goto("/");
+    const missing = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'))
+        .map((a) => a.getAttribute("href")!.slice(1))
+        .filter((id) => id && !document.getElementById(id)),
+    );
+    expect(missing).toEqual([]);
   });
 
   test.describe("contact", () => {
@@ -164,7 +175,7 @@ test.describe("home page", () => {
   test("résumé links, when configured, serve a PDF", async ({ page, request }) => {
     await page.goto("/");
     const links = page.locator('a[download][href$=".pdf"]');
-    // The résumé is local-only (set via NEXT_PUBLIC_RESUME_URL in .env.local), so CI builds have no links.
+    // NEXT_PUBLIC_RESUME_URL="" hides the résumé links.
     test.skip((await links.count()) === 0, "No résumé configured for this build");
 
     const href = await links.first().getAttribute("href");

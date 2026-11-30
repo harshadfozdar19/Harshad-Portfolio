@@ -1,112 +1,97 @@
-export interface Link {
-  label: string;
-  href: string;
-}
-
 export interface Profile {
   name: string;
   firstName: string;
   lastName: string;
+  /** Short role used in titles and structured data. */
   role: string;
-  headline: string;
+  /** Hero tagline, split into the two halves of the job title. */
+  roleParts: readonly [string, string];
   location: string;
   email: string;
   linkedin: string;
-  pronouns: string;
-  /** Rotating phrases after "I engineer …" in the hero. */
-  roles: string[];
-  summary: string;
-  about: string[];
-  quote: string;
+  github: string;
+  /** Current position, one line. */
+  current: { title: string; company: string; since: string };
+  /** One-sentence pitch for the hero, with highlighter phrases. */
+  pitch: RichLine;
+  /** Professional summary paragraphs (About section), with highlighter phrases. */
+  summary: RichLine[];
   openTo: string[];
   workModes: string;
-  /** Static year for the footer — `new Date()` would break static prerendering. */
+  /** Static year for the footer: `new Date()` would break static prerendering. */
   year: number;
   /**
-   * Colour portrait for the Profile ID card (4:5, 720×900): a path under /public.
-   * Defaults to the committed /private/portrait.jpg; NEXT_PUBLIC_PROFILE_PHOTO overrides it.
-   * When neither photo is set, the card shows an "HF" monogram instead.
+   * Colour portrait (4:5, 720×900), a path under /public. Used for structured data and the
+   * "photo" side of the hero portrait. NEXT_PUBLIC_PROFILE_PHOTO overrides; "" hides both portraits.
    */
   photo?: string;
-  /**
-   * Ink/paper duotone of the same portrait (4:5, 720×900), from NEXT_PUBLIC_PROFILE_PHOTO_MONO.
-   * Shown by default on the ID card; it crossfades to `photo` on hover when both are set.
-   */
-  photoMono?: string;
-  /**
-   * Optional résumé PDF path under /public, e.g. "/private/Harshad_Fozdar_Resume.pdf".
-   * Defaults to the committed PDF; NEXT_PUBLIC_RESUME_URL overrides it. When empty, résumé links are hidden.
-   */
+  /** Risograph halftone print of the same portrait (4:5, 960×1200). The default hero image. */
+  photoPrint?: string;
+  /** Résumé PDF path under /public. NEXT_PUBLIC_RESUME_URL overrides; "" hides résumé links. */
   resume?: string;
 }
 
+/** A headline number. `value` is display text (it may hold ranges or arrows), not a number to animate. */
 export interface Stat {
-  value: number;
-  decimals?: number;
-  suffix?: string;
+  value: string;
   label: string;
 }
 
-export interface Pillar {
-  title: string;
-  /** Short mono code shown on the card, e.g. "AI-01". */
-  code: string;
-  body: string;
-  /** Phrases inside `body` to emphasise. */
+/**
+ * Text with phrases to mark with the yellow highlighter (the same terms highlighted on the résumé).
+ * Each phrase must appear verbatim in `text`.
+ */
+export interface RichLine {
+  text: string;
   emphasis?: string[];
 }
 
 export interface Experience {
   company: string;
+  companyShort: string;
   role: string;
   location: string;
   start: string;
   end: string;
+  /** ISO dates for <time dateTime>. `endIso` is omitted while current. */
+  startIso: string;
+  endIso?: string;
   current?: boolean;
-  summary: string;
-  productAreas?: string[];
-  pillars?: Pillar[];
-  skills: string[];
-  note?: string;
-}
-
-export interface PipelineStep {
-  title: string;
-  detail: string;
-  accent?: boolean;
-}
-
-export type ProjectVisual = "rag" | "evaluation" | "radar";
-
-export interface FeaturedProject {
-  exhibit: string;
-  title: string;
-  category: string;
-  period: string;
-  summary: string;
-  points: string[];
+  summary: RichLine;
+  points: RichLine[];
   stack: string[];
-  visual: ProjectVisual;
+}
+
+export interface Comparison {
+  label: string;
+  before: string;
+  after: string;
+  /** after / before, 0–1, used to size the "after" bar. */
+  ratio: number;
 }
 
 export interface Project {
+  /** Stable id, used for anchors and React keys. */
+  slug: string;
   title: string;
-  category: string;
+  org: "Frautect" | "Personal";
   period: string;
-  summary: string;
   stack: string[];
+  /** The problem, in one or two sentences ("Context" on the résumé). */
+  context: RichLine;
+  points: RichLine[];
+  /** The project's headline number, shown as a printed sticker. */
+  metric: Stat;
+  featured?: boolean;
+  /** Before/after figures for the featured project. */
+  comparison?: Comparison[];
 }
 
 export interface SkillGroup {
   title: string;
   items: string[];
-  wide?: boolean;
-}
-
-export interface Exploration {
-  title: string;
-  quote?: string;
-  body: string;
+  /** Items (verbatim from `items`) to mark with the highlighter: the core skills. */
+  highlights?: string[];
 }
 
 export interface Education {
@@ -117,9 +102,7 @@ export interface Education {
   grade: string;
 }
 
-export interface Credential {
-  title: string;
-  issuer: string;
-  date?: string;
-  detail: string;
+export interface NavItem {
+  id: string;
+  label: string;
 }

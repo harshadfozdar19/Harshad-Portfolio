@@ -1,0 +1,153 @@
+.index {
+  border-bottom: 2px solid var(--blue);
+}
+
+.row {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding-block: calc(clamp(20px, 3vw, 32px) + 2px) clamp(20px, 3vw, 32px);
+}
+
+/* The 2px blue rule above each row, drawn left to right as the row scrolls in. */
+.row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--blue);
+  transform-origin: left center;
+  transition: transform 0.7s var(--ease) var(--ink-delay, 0ms);
+}
+
+[data-anim] .row:not([data-ink-on])::before {
+  transform: scaleX(0);
+}
+
+/* Title lands just behind the rule. */
+.title {
+  transition:
+    opacity 0.4s var(--ease) calc(var(--ink-delay, 0ms) + 0.1s),
+    transform 0.5s var(--ease) calc(var(--ink-delay, 0ms) + 0.1s);
+}
+
+[data-anim] .row:not([data-ink-on]) .title {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+/* Items fade in left to right, 40ms apart, capped so a row finishes within ~0.4s. */
+.item {
+  --item-delay: 0.36s;
+  transition: opacity 0.35s var(--ease) calc(var(--ink-delay, 0ms) + var(--item-delay));
+}
+
+.item:nth-child(1) {
+  --item-delay: 0.08s;
+}
+
+.item:nth-child(2) {
+  --item-delay: 0.12s;
+}
+
+.item:nth-child(3) {
+  --item-delay: 0.16s;
+}
+
+.item:nth-child(4) {
+  --item-delay: 0.2s;
+}
+
+.item:nth-child(5) {
+  --item-delay: 0.24s;
+}
+
+.item:nth-child(6) {
+  --item-delay: 0.28s;
+}
+
+.item:nth-child(7) {
+  --item-delay: 0.32s;
+}
+
+[data-anim] .row:not([data-ink-on]) .item {
+  opacity: 0;
+}
+
+@media (min-width: 760px) {
+  .row {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: baseline;
+  }
+}
+
+/* ---------- Group title + count sticker ---------- */
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.title {
+  min-width: 0;
+  font-stretch: 68%;
+  font-size: clamp(28px, 3.3vw, 40px);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+.head .count {
+  flex: none;
+  min-width: 30px;
+  margin-top: 1px;
+  padding: 5px 7px 4px;
+  background: var(--yellow);
+  color: var(--ink);
+  text-align: center;
+  rotate: 4deg;
+  transition:
+    opacity 0.2s var(--ease) calc(var(--ink-delay, 0ms) + 0.25s),
+    transform 0.5s var(--ease-print) calc(var(--ink-delay, 0ms) + 0.25s),
+    rotate 0.35s var(--ease-print);
+}
+
+/* The count sticker presses on: bigger and turned further, then sinks to its angle. */
+[data-anim] .row:not([data-ink-on]) .count {
+  opacity: 0;
+  transform: rotate(10deg) scale(1.4);
+}
+
+.row:hover .count {
+  rotate: -3deg;
+}
+
+/* ---------- Items as running text with pink slashes ---------- */
+.items {
+  font-size: clamp(18px, 1.9vw, 23px);
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.item {
+  display: inline;
+}
+
+.keep {
+  white-space: nowrap;
+}
+
+.item:not(:last-child)::after {
+  content: "/";
+  content: "/" / "";
+  margin-left: 0.4em;
+  font-weight: 900;
+  color: var(--pink);
+}

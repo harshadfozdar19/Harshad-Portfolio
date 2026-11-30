@@ -3,18 +3,7 @@ import type { Page } from "@playwright/test";
 export const EMAIL = "harshad622004fozdar@gmail.com";
 
 /** Section ids in page order. Each must be a `<section>` containing an `h2`. */
-export const SECTION_IDS = [
-  "profile",
-  "record",
-  "method",
-  "exhibits",
-  "inventory",
-  "research",
-  "credentials",
-  "contact",
-] as const;
-
-export type Theme = "light" | "dark";
+export const SECTION_IDS = ["about", "work", "projects", "skills", "contact"] as const;
 
 /**
  * Scrolls the page top to bottom in viewport-sized steps so every scroll-triggered
@@ -61,16 +50,4 @@ export async function settleAnimations(page: Page, timeoutMs = 4_000): Promise<v
 /** Horizontal overflow in CSS pixels; > 0 means the page scrolls sideways. */
 export function horizontalOverflow(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-}
-
-/** Persists a theme choice before any page script runs, the same way the theme toggle does. */
-export async function presetTheme(page: Page, theme: Theme): Promise<void> {
-  await page.emulateMedia({ colorScheme: theme });
-  await page.addInitScript((value) => {
-    try {
-      window.localStorage.setItem("theme", value);
-    } catch {
-      // Storage can be unavailable; the OS colour scheme emulation above still applies.
-    }
-  }, theme);
 }

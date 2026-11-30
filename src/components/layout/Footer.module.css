@@ -1,60 +1,149 @@
 .footer {
-  background: var(--paper-2);
-  border-top: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+  background: var(--violet);
+  color: var(--paper);
 }
 
 .inner {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding-block: 28px 32px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  line-height: 1.6;
-  color: var(--muted);
-  text-align: center;
+  gap: clamp(24px, 3vw, 36px);
+  padding-block: clamp(40px, 6vw, 72px) 28px;
+  /* The wordmark is sized to this width so the full name always fits on one line. */
+  container-type: inline-size;
 }
 
-.tagline {
-  color: var(--ink-2);
+/* Pink ink with a blue copy printed off register (the two inks that make this violet).
+   data-ink="register": the blue pass slides into register when it scrolls into view (globals.css). */
+.inner .wordmark {
+  font-size: min(13.5cqi, 176px);
+  white-space: nowrap;
+  color: var(--pink);
+  text-shadow: var(--misreg-x) var(--misreg-y) 0 var(--blue);
+  user-select: none;
 }
 
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 2px solid var(--pink);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+
+.link,
 .top {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding-inline: 10px;
-  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--paper);
+  overflow-wrap: anywhere;
   transition: color 0.25s var(--ease);
 }
 
-.top span {
+.link:hover,
+.top:hover {
+  color: var(--yellow);
+}
+
+.top {
+  align-self: flex-start;
+  font-stretch: 125%;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.arrow {
   display: inline-block;
   transition: transform 0.35s var(--ease);
 }
 
-.top:hover {
-  color: var(--signal-ink);
-}
-
-.top:hover span {
+.top:hover .arrow {
   transform: translateY(-3px);
 }
 
+/* Underlines: a static pink rule, and a yellow one that draws over it from the left on hover. */
+.linkText {
+  position: relative;
+}
+
+.linkText::before,
+.linkText::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 2px;
+  pointer-events: none;
+}
+
+.linkText::before {
+  background: var(--pink);
+}
+
+.top .linkText::before {
+  display: none;
+}
+
+.linkText::after {
+  background: var(--yellow);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.35s var(--ease);
+}
+
+.link:hover .linkText::after,
+.link:focus-visible .linkText::after,
+.top:hover .linkText::after,
+.top:focus-visible .linkText::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.colophon {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-stretch: 112%;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--paper);
+}
+
+.colophon p:first-child {
+  font-weight: 700;
+  color: var(--yellow);
+}
+
+.footer :focus-visible {
+  outline-color: var(--yellow);
+}
+
 @media (min-width: 860px) {
-  .inner {
+  .row {
     flex-direction: row;
-    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: 8px 32px;
-    padding-block: 20px;
-    text-align: left;
+    gap: 24px;
   }
 
   .top {
-    margin-right: -10px;
+    align-self: auto;
+  }
+
+  .colophon {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px 28px;
   }
 }

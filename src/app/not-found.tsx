@@ -3,36 +3,29 @@ import Link from "next/link";
 import styles from "./not-found.module.css";
 
 export const metadata: Metadata = {
-  title: "Case not found",
+  title: "Page not found",
 };
 
 /** Root 404: rendered for `notFound()` and for every unmatched URL. Next adds `noindex` automatically. */
 export default function NotFound() {
   return (
     <main id="main" className={styles.page}>
-      <div className="container">
-        <article className={styles.sheet} aria-labelledby="not-found-title">
-          <header className={styles.meta}>
-            <span className="label">Case file · Ref 404</span>
-            <span className="label">Status: unresolved</span>
-          </header>
+      <div className={`container ${styles.inner}`}>
+        <div className={styles.numberWrap} aria-hidden="true">
+          <span className={styles.plate} />
+          <p className={`display misreg ${styles.number}`}>404</p>
+          <span className={`label ${styles.sticker}`}>Misprint</span>
+        </div>
 
-          <h1 id="not-found-title" className={styles.title}>
-            Case <em>not found</em>
-          </h1>
+        <h1 className={`display misreg ${styles.title}`}>Page not found</h1>
 
-          <p className={styles.body}>
-            There is no record at this address. The file may have been moved, renamed, or it never existed.
-          </p>
+        <p className={styles.body}>
+          This page was never printed. It may have moved, or the address has a typo.
+        </p>
 
-          <Link href="/" className={styles.link}>
-            <span aria-hidden="true">←</span> Return to the case file
-          </Link>
-
-          <span className={styles.stamp} aria-hidden="true">
-            No record
-          </span>
-        </article>
+        <Link href="/" className={`label ink-press ${styles.link}`}>
+          <span aria-hidden="true">←</span> Back to the homepage
+        </Link>
       </div>
     </main>
   );

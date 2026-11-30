@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { scrollThroughPage, settleAnimations } from "./helpers";
 
 /*
  * Server-level behaviour: headers, metadata routes and the 404 page.
@@ -56,11 +57,38 @@ test("serves the SVG favicon", async ({ page, request }) => {
   expect(icon.headers()["content-type"]).toContain("image/svg+xml");
 });
 
-test("unknown URLs render the case-not-found page with a 404", async ({ page }) => {
+test("unknown URLs render the not-found page with a 404", async ({ page }) => {
   const response = await page.goto("/this-file-does-not-exist");
   expect(response?.status()).toBe(404);
 
-  await expect(page.getByRole("heading", { level: 1, name: /case not found/i })).toBeVisible();
-  await page.getByRole("link", { name: /return to the case file/i }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /page not found/i })).toBeVisible();
+  await page.getByRole("link", { name: /back to the homepage/i }).click();
   await expect(page).toHaveURL(/\/$/);
+
+  // After a client-side navigation home, the scroll effects must still play (nothing left hidden).
+  await scrollThroughPage(page);
+  await settleAnimations(page);
+  await expect(page.locator("[data-ink]:not([data-ink-on])")).toHaveCount(0);
+});
+
+test("ships the SEO essentials: title, description, canonical, viewport and valid JSON-LD", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  await expect(page).toHaveTitle(/Harshad Fozdar/);
+  const description = await page.locator('meta[name="description"]').getAttribute("content");
+  expect(description?.length ?? 0).toBeGreaterThan(70);
+  expect(description?.length ?? 0).toBeLessThanOrEqual(160); // longer snippets get truncated in results
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  await expect(page.locator('meta[name="viewport"]')).toHaveAttribute("content", /width=device-width/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+  const raw = await page.locator('script[type="application/ld+json"]').first().textContent();
+  const data = JSON.parse(raw ?? "{}") as { "@graph"?: { "@type": string; name?: string }[] };
+  const person = data["@graph"]?.find((node) => node["@type"] === "Person");
+  expect(person?.name).toBe("Harshad Fozdar");
+
+  // Every image carries an alt attribute (empty is allowed for decorative ones).
+  expect(await page.locator("img:not([alt])").count()).toBe(0);
 });

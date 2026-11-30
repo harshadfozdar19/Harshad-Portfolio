@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { presetTheme, scrollThroughPage, settleAnimations, type Theme } from "./helpers";
+import { scrollThroughPage, settleAnimations } from "./helpers";
 
 /** Impacts that fail the build. "moderate" and "minor" findings are reported but not blocking. */
 const BLOCKING_IMPACTS = new Set(["serious", "critical"]);
@@ -12,11 +12,16 @@ const BLOCKING_IMPACTS = new Set(["serious", "critical"]);
  */
 test.use({ reducedMotion: "reduce" });
 
-for (const theme of ["light", "dark"] as const satisfies readonly Theme[]) {
-  test(`has no serious or critical axe violations in ${theme} theme`, async ({ page }, testInfo) => {
-    await presetTheme(page, theme);
+/*
+ * The site has one (printed, light) theme. Scan under both OS colour schemes anyway, so a dark-mode
+ * browser can never pick up unreadable defaults.
+ */
+for (const scheme of ["light", "dark"] as const) {
+  test(`has no serious or critical axe violations with an OS ${scheme} scheme`, async ({
+    page,
+  }, testInfo) => {
+    await page.emulateMedia({ colorScheme: scheme });
     await page.goto("/");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
 
     await scrollThroughPage(page);
     await settleAnimations(page);
@@ -25,7 +30,7 @@ for (const theme of ["light", "dark"] as const satisfies readonly Theme[]) {
     const blocking = results.violations.filter((v) => v.impact && BLOCKING_IMPACTS.has(v.impact));
 
     if (results.violations.length > 0) {
-      await testInfo.attach(`axe-${theme}.json`, {
+      await testInfo.attach(`axe-${scheme}.json`, {
         body: JSON.stringify(results.violations, null, 2),
         contentType: "application/json",
       });

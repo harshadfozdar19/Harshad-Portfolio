@@ -1,0 +1,513 @@
+/* ==========================================================================
+   Projects: a featured poster print, then five prints pasted up unevenly.
+   ========================================================================== */
+
+/* ---------- Shared bits ---------- */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.org {
+  display: inline-block;
+  padding: 4px 8px 3px;
+  border: 1.5px solid var(--blue);
+  background: var(--blue);
+  color: var(--paper);
+}
+
+.org[data-org="personal"] {
+  border-color: var(--pink-ink);
+  background: transparent;
+  color: var(--pink-ink);
+}
+
+.period {
+  color: var(--muted);
+}
+
+/* Yellow sticker: big condensed number over a small caption. It is pasted on when it scrolls in:
+   it drops from above the page (bigger, turned further) and presses down at its own angle. */
+.sticker {
+  --tilt: -3deg;
+  position: relative;
+  display: grid;
+  gap: 6px;
+  width: fit-content;
+  max-width: 15em;
+  padding: 12px 14px 12px;
+  background: var(--yellow);
+  color: var(--ink);
+  rotate: var(--tilt);
+  transition:
+    opacity 0.25s var(--ease) calc(var(--ink-delay, 0ms) + 0.2s),
+    transform 0.6s var(--ease-print) calc(var(--ink-delay, 0ms) + 0.2s),
+    scale 0.25s var(--ease),
+    rotate 0.35s var(--ease-print);
+}
+
+/* A scrap of tape holding the sticker down (slapped on a beat after the sticker). */
+.sticker::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 46px;
+  height: 16px;
+  translate: -50% 0;
+  rotate: 4deg;
+  background: var(--paper-3);
+  opacity: 0.85;
+  transition:
+    opacity 0.2s var(--ease) calc(var(--ink-delay, 0ms) + 0.65s),
+    transform 0.4s var(--ease-print) calc(var(--ink-delay, 0ms) + 0.65s);
+}
+
+[data-anim] .sticker:not([data-ink-on]) {
+  opacity: 0;
+  transform: rotate(calc(var(--tilt) * 2)) scale(1.25);
+}
+
+[data-anim] .sticker:not([data-ink-on])::before {
+  opacity: 0;
+  transform: translateY(-10px) scale(1.3);
+}
+
+@media (hover: hover) {
+  .sticker:hover {
+    scale: 1.04;
+    rotate: calc(var(--tilt) + 2deg);
+  }
+}
+
+.stickerValue {
+  font-stretch: 68%;
+  font-size: clamp(36px, 4vw, 46px);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+}
+
+.stickerLabel {
+  max-width: 17ch;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.points {
+  display: grid;
+  gap: 10px;
+}
+
+/* Pink square bullets. */
+.point {
+  position: relative;
+  padding-left: 22px;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.point::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 9px;
+  height: 9px;
+  background: var(--pink);
+}
+
+.stack {
+  margin-top: clamp(24px, 3vw, 32px);
+}
+
+.stack .stackLabel {
+  margin-bottom: 10px;
+}
+
+/* ---------- Featured poster ---------- */
+.featured {
+  position: relative;
+  padding: clamp(20px, 4vw, 48px);
+  /* The pink plate, printed a little off: a hard offset block, not a soft shadow. */
+  margin-right: clamp(8px, 1.2vw, 14px);
+  border: 2px solid var(--blue);
+  background: var(--paper);
+  box-shadow: clamp(8px, 1.2vw, 14px) clamp(8px, 1.2vw, 14px) 0 0 var(--pink);
+  /* One-shot registration: the plate slides out from under the card once it has appeared. */
+  transition: box-shadow 0.8s var(--ease) calc(var(--ink-delay, 0ms) + 0.4s);
+}
+
+[data-anim] .featured:not([data-ink-on]) {
+  box-shadow: 0 0 0 0 var(--pink);
+}
+
+.featuredHead {
+  display: grid;
+  gap: clamp(14px, 2vw, 20px);
+}
+
+.featuredTitle {
+  max-width: 22ch;
+  font-size: clamp(36px, 5vw, 58px);
+  overflow-wrap: anywhere;
+}
+
+.featuredSticker {
+  --tilt: 4deg;
+  margin-top: 24px;
+}
+
+.featuredSticker .stickerValue {
+  font-size: clamp(56px, 7vw, 92px);
+}
+
+.featuredBody {
+  display: grid;
+  gap: clamp(32px, 4vw, 56px);
+  margin-top: clamp(28px, 4vw, 44px);
+}
+
+.featuredStory .contextLabel {
+  margin-bottom: 8px;
+  color: var(--pink-ink);
+}
+
+.featuredContext {
+  max-width: 60ch;
+  margin-bottom: clamp(20px, 2.6vw, 28px);
+  font-size: clamp(19px, 1.8vw, 22px);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+@media (min-width: 720px) {
+  .featuredHead {
+    padding-right: clamp(190px, 26vw, 300px);
+  }
+
+  .featuredSticker {
+    position: absolute;
+    top: clamp(-28px, -2vw, -18px);
+    right: clamp(20px, 3vw, 40px);
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 960px) {
+  .featuredBody {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+  }
+
+  .featuredChart {
+    padding-left: clamp(24px, 3vw, 40px);
+    border-left: 2px solid var(--blue);
+  }
+}
+
+/* ---------- Before → after ---------- */
+.compare {
+  display: grid;
+  gap: clamp(24px, 3vw, 32px);
+}
+
+.compareRow {
+  padding-top: 14px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.compareRow:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.compare .compareLabel {
+  color: var(--ink);
+}
+
+.compareBars {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.barLine {
+  display: grid;
+  gap: 6px;
+}
+
+.barHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.barHead .barTag {
+  color: var(--muted);
+}
+
+.beforeValue,
+.afterValue {
+  font-stretch: 68%;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.beforeValue {
+  font-size: clamp(24px, 2.4vw, 30px);
+  color: var(--ink-2);
+}
+
+.afterValue {
+  font-size: clamp(28px, 2.8vw, 36px);
+  color: var(--blue);
+}
+
+/* Each value is printed once its bar has run (bars: GrowBar). */
+.beforeValue,
+.afterValue {
+  transition:
+    opacity 0.4s var(--ease) calc(var(--ink-delay, 0ms) + 0.6s),
+    transform 0.5s var(--ease) calc(var(--ink-delay, 0ms) + 0.6s);
+}
+
+.afterValue {
+  transition-delay: calc(var(--ink-delay, 0ms) + 1.2s);
+}
+
+[data-anim] .beforeValue:not([data-ink-on]),
+[data-anim] .afterValue:not([data-ink-on]) {
+  opacity: 0;
+  transform: translateX(-10px);
+}
+
+.track {
+  display: block;
+  height: 22px;
+  background: var(--paper-2);
+}
+
+.beforeBar,
+.afterBar {
+  display: block;
+  height: 100%;
+}
+
+/* Blue halftone over pink: the two inks overprinting. */
+.beforeBar {
+  background-color: var(--pink);
+  background-image: var(--dots);
+  background-size: var(--dots-size);
+}
+
+.afterBar {
+  background: var(--blue);
+}
+
+/* ---------- Project prints ---------- */
+.grid {
+  display: grid;
+  gap: clamp(64px, 8vw, 88px);
+  margin-top: clamp(72px, 9vw, 120px);
+}
+
+.card {
+  position: relative;
+  min-width: 0;
+  padding-top: calc(clamp(18px, 2.4vw, 24px) + 2px);
+  transition: translate 0.25s var(--ease);
+}
+
+/* The 2px blue top rule, drawn left to right as the print scrolls in. */
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--blue);
+  transform-origin: left center;
+  transition: transform 0.8s var(--ease) calc(var(--ink-delay, 0ms) + 0.1s);
+}
+
+[data-anim] .card:not([data-ink-on])::before {
+  transform: scaleX(0);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    translate: 0 -3px;
+  }
+
+  .card:hover .cardSticker {
+    rotate: calc(var(--tilt) + 2.5deg);
+  }
+}
+
+.cardHead {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+
+.cardTitleBlock {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cardTitle {
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 800;
+  line-height: 0.95;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.context {
+  max-width: 62ch;
+  margin-block: 20px 18px;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+/* Each sticker is pasted at its own angle. */
+.card:nth-child(4n + 1) .cardSticker {
+  --tilt: 3deg;
+}
+
+.card:nth-child(4n + 2) .cardSticker {
+  --tilt: -4deg;
+}
+
+.card:nth-child(4n + 3) .cardSticker {
+  --tilt: 1.5deg;
+}
+
+.card:nth-child(4n + 4) .cardSticker {
+  --tilt: -2deg;
+}
+
+@media (min-width: 560px) {
+  .cardHead {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .cardSticker {
+    max-width: 11.5em;
+    margin-top: 6px;
+  }
+}
+
+@media (min-width: 960px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(40px, 5vw, 80px);
+    row-gap: clamp(72px, 8vw, 104px);
+    align-items: start;
+  }
+
+  /* Off-grid paste-up: right-hand prints drop lower than their neighbours. */
+  .card:nth-child(even) {
+    margin-top: clamp(48px, 6vw, 88px);
+  }
+}
+
+/* ---------- Closing call-to-action print ---------- */
+.more {
+  min-width: 0;
+  padding: clamp(28px, 4vw, 44px);
+  background: var(--pink);
+  color: var(--ink);
+  rotate: -1deg;
+  /* The blue pass printed slightly off-register behind the pink one. */
+  box-shadow: 10px 10px 0 var(--blue);
+  transition: box-shadow 0.7s var(--ease) calc(var(--ink-delay, 0ms) + 0.35s);
+}
+
+[data-anim] .more:not([data-ink-on]) {
+  box-shadow: 0 0 0 var(--blue);
+}
+
+.moreTitle {
+  font-size: clamp(40px, 5vw, 64px);
+  color: var(--ink);
+}
+
+.moreBody {
+  max-width: 40ch;
+  margin-top: 16px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.moreActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.morePrimary,
+.moreSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 2px solid var(--ink);
+  font-stretch: 125%;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    translate 0.18s var(--ease),
+    box-shadow 0.18s var(--ease);
+}
+
+/* .ink-press offset blocks: blue under the ink button, ink under the outlined one (pink would vanish). */
+.moreActions .morePrimary {
+  --press-color: var(--blue);
+}
+
+.moreActions .moreSecondary {
+  --press-color: var(--ink);
+}
+
+.morePrimary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.moreSecondary {
+  color: var(--ink);
+}
+
+.moreSecondary:hover {
+  background: var(--paper);
+}
+
+.more :focus-visible {
+  outline-color: var(--ink);
+}
+
+@media (max-width: 479px) {
+  .morePrimary,
+  .moreSecondary {
+    width: 100%;
+  }
+}

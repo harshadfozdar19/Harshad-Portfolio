@@ -1,14 +1,16 @@
-import { profile, sectionCopy } from "@/content/profile";
+import { CopyEmail } from "@/components/ui/CopyEmail";
 import { Reveal } from "@/components/ui/Reveal";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { Tag } from "@/components/ui/Tag";
-import { CopyEmail } from "./contact/CopyEmail";
+import { profile, sectionCopy } from "@/content/profile";
 import styles from "./Contact.module.css";
 
-/** Lets long addresses break cleanly at the "@" on narrow screens. */
-function BreakableEmail({ email }: { email: string }) {
+function NewTab() {
+  return <span className="visually-hidden"> (opens in a new tab)</span>;
+}
+
+/** The address, with a break opportunity after "@" so it folds cleanly on small screens. */
+function EmailText({ email }: { email: string }) {
   const at = email.indexOf("@");
-  if (at <= 0) return <>{email}</>;
+  if (at === -1) return <>{email}</>;
   return (
     <>
       {email.slice(0, at)}
@@ -18,80 +20,97 @@ function BreakableEmail({ email }: { email: string }) {
   );
 }
 
-/** § 08 Contact: the closer. */
+/** Contact: a full-bleed yellow band with the address printed huge and the ways to get in touch. */
 export function Contact() {
   return (
-    <section id="contact" className={`section ${styles.contact}`} aria-labelledby="contact-title">
-      {/* Decorative: rendered via CSS `content` so it stays out of the accessibility tree and contrast checks. */}
-      <span className={styles.watermark} aria-hidden="true" data-text="Case open" />
+    <section id="contact" className={`section ${styles.band}`} aria-labelledby="contact-title">
+      <span className={styles.dotsTop} aria-hidden="true" />
+      <span className={styles.blob} aria-hidden="true" />
+      <span className={styles.blobDots} aria-hidden="true" />
 
       <div className={`container ${styles.inner}`}>
-        <div className={styles.head}>
-          <SectionHeader
-            index="08"
-            label="Contact"
-            title={
-              <>
-                Let’s open a <em>new case</em>.
-              </>
-            }
-            titleId="contact-title"
-          />
-        </div>
-
-        <div className={styles.brief}>
+        <header className={styles.header}>
           <Reveal>
-            <p className={styles.lead}>{sectionCopy.contactLead}</p>
+            <p className={`label ${styles.kicker}`}>{sectionCopy.contactKicker}</p>
           </Reveal>
-          <Reveal delay={0.1} className={styles.openTo}>
-            <p className="label" id="contact-open-to">
-              Open to
-            </p>
-            <ul className={styles.tags} aria-labelledby="contact-open-to">
-              {profile.openTo.map((item) => (
-                <li key={item}>
-                  <Tag>{item}</Tag>
-                </li>
-              ))}
-            </ul>
+          <Reveal delay={0.05}>
+            <h2 id="contact-title" className={`display misreg ${styles.title}`} data-ink="register">
+              {sectionCopy.contactTitle}
+            </h2>
           </Reveal>
-        </div>
+        </header>
 
-        <Reveal delay={0.05} className={styles.channels}>
-          <p className="label">Write to</p>
-          <p className={styles.emailLine}>
-            <a className={styles.email} href={`mailto:${profile.email}`}>
-              <BreakableEmail email={profile.email} />
-            </a>
-          </p>
-          <div className={styles.actions}>
-            <CopyEmail email={profile.email} className={styles.action} />
-            <a className={styles.action} href={profile.linkedin} target="_blank" rel="noopener noreferrer">
-              LinkedIn <span aria-hidden="true">↗</span>
-              <span className="visually-hidden"> (opens in a new tab)</span>
-            </a>
-            {profile.resume ? (
-              <a
-                className={styles.action}
-                href={profile.resume}
-                download={`${profile.firstName}_${profile.lastName}_Resume.pdf`}
-              >
-                Résumé (PDF) <span aria-hidden="true">↓</span>
-              </a>
-            ) : null}
-          </div>
+        <Reveal as="p" delay={0.1} className={styles.lead}>
+          {sectionCopy.contactLead}
         </Reveal>
 
-        <dl className={styles.facts}>
-          <div>
-            <dt className="label">Based in</dt>
-            <dd>{profile.location}</dd>
-          </div>
-          <div>
-            <dt className="label">Work modes</dt>
-            <dd>{profile.workModes}</dd>
-          </div>
-        </dl>
+        <Reveal delay={0.15}>
+          <a href={`mailto:${profile.email}`} className={`display misreg ${styles.email}`}>
+            <span className="visually-hidden">Email </span>
+            <EmailText email={profile.email} />
+          </a>
+        </Reveal>
+
+        <Reveal delay={0.2}>
+          <ul className={styles.actions}>
+            <li>
+              <CopyEmail
+                email={profile.email}
+                className={`label ink-press ${styles.button} ${styles.primary}`}
+              />
+            </li>
+            <li>
+              <a
+                href={profile.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`label ink-press ${styles.button}`}
+              >
+                LinkedIn <span aria-hidden="true">↗</span>
+                <NewTab />
+              </a>
+            </li>
+            <li>
+              <a
+                href={profile.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`label ink-press ${styles.button}`}
+              >
+                GitHub <span aria-hidden="true">↗</span>
+                <NewTab />
+              </a>
+            </li>
+            {profile.resume ? (
+              <li>
+                <a
+                  href={profile.resume}
+                  download="Harshad_Fozdar_Resume.pdf"
+                  className={`label ink-press ${styles.button}`}
+                >
+                  Download résumé (PDF) <span aria-hidden="true">↓</span>
+                </a>
+              </li>
+            ) : null}
+          </ul>
+        </Reveal>
+
+        <Reveal delay={0.25}>
+          <dl className={styles.facts} data-ink="plate">
+            <div className={styles.fact}>
+              <dt className="label">Based in</dt>
+              <dd>{profile.location}</dd>
+            </div>
+            <div className={styles.fact}>
+              <dt className="label">Work modes</dt>
+              <dd>{profile.workModes}</dd>
+            </div>
+            <div className={styles.fact}>
+              <dt className="label">Open to</dt>
+              <dd>{profile.openTo.join(" · ")}</dd>
+            </div>
+          </dl>
+        </Reveal>
       </div>
     </section>
   );

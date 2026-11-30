@@ -1,15 +1,12 @@
 import { Footer } from "@/components/layout/Footer";
 import { Nav } from "@/components/layout/Nav";
+import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
-import { Credentials } from "@/components/sections/Credentials";
-import { Exhibits } from "@/components/sections/Exhibits";
 import { Hero } from "@/components/sections/Hero";
-import { Inventory } from "@/components/sections/Inventory";
-import { Method } from "@/components/sections/Method";
-import { Profile } from "@/components/sections/Profile";
-import { Record } from "@/components/sections/Record";
-import { Research } from "@/components/sections/Research";
-import { Ticker } from "@/components/sections/Ticker";
+import { ImpactStrip } from "@/components/sections/ImpactStrip";
+import { Projects } from "@/components/sections/Projects";
+import { Skills } from "@/components/sections/Skills";
+import { Work } from "@/components/sections/Work";
 
 export default function Home() {
   return (
@@ -17,14 +14,11 @@ export default function Home() {
       <Nav />
       <main id="main">
         <Hero />
-        <Ticker />
-        <Profile />
-        <Record />
-        <Method />
-        <Exhibits />
-        <Inventory />
-        <Research />
-        <Credentials />
+        <ImpactStrip />
+        <About />
+        <Work />
+        <Projects />
+        <Skills />
         <Contact />
       </main>
       <Footer />
